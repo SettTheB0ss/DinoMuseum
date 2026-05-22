@@ -1,0 +1,391 @@
+﻿<UserControl
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DinoMuseum.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" x:Class="DinoMuseum.Views.ExhibitsView"
+             Background="#F5F5DC" d:DesignHeight="410.105" d:DesignWidth="729.033">
+
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="8" ShadowDepth="1" Opacity="0.08"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.DataContext>
+        <vm:ExhibitsViewModel/>
+    </UserControl.DataContext>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40">
+                <Grid Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="Учет экспонатов" FontSize="28" FontWeight="Bold" Foreground="#2D3748"/>
+                        <TextBlock Text="{Binding TotalCount, StringFormat=Управление коллекцией музея • \{0\} экспонатов}" 
+                                   Foreground="#777" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <Button Content="+ Добавить экспонат" Background="#C9A66B" Foreground="White" 
+                            Padding="15,10" BorderThickness="0" FontSize="14" Cursor="Hand"
+                            HorizontalAlignment="Right" Command="{Binding OpenAddModalCommand}"
+                            Style="{StaticResource GoldButton}"/>
+                </Grid>
+                <Grid Margin="0,0,0,30">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                             Padding="12,10" BorderBrush="#DDD" Margin="0,0,380,0">
+                        <TextBox.Template>
+                            <ControlTemplate TargetType="{x:Type TextBox}">
+                                <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Background="White">
+                                    <DockPanel>
+                                        <TextBlock Text="🔍" Margin="10,0,5,0" VerticalAlignment="Center" Foreground="#999"/>
+                                        <ScrollViewer x:Name="PART_ContentHost" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </TextBox.Template>
+                    </TextBox>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Триас" Style="{StaticResource FilterButton}" 
+                                Command="{Binding FilterByPeriodCommand}" CommandParameter="Триас" 
+                                Margin="0,0,10,0"/>
+
+                        <Button Content="Юра" Style="{StaticResource FilterButton}" 
+                                Command="{Binding FilterByPeriodCommand}" CommandParameter="Юра" 
+                                Margin="0,0,10,0"/>
+
+                        <Button Content="Мел" Style="{StaticResource FilterButton}" 
+                                Command="{Binding FilterByPeriodCommand}" CommandParameter="Мел" 
+                                Margin="0,0,10,0"/>
+
+                        <Button Content="✕ Сбросить все" Style="{StaticResource FilterButton}" 
+                                Command="{Binding ClearFiltersCommand}" 
+                                Margin="0,0,10,0" Foreground="#777" Padding="15,8"/>
+
+                        <Grid>
+                            <ToggleButton x:Name="SortToggle" Content="↕️" 
+                                          Background="White" Foreground="#555"
+                                          Padding="12,8" BorderThickness="1" BorderBrush="#DDD"
+                                          Width="40" IsChecked="{Binding IsSortMenuOpen, Mode=TwoWay}"/>
+
+                            <Popup IsOpen="{Binding IsSortMenuOpen}" PlacementTarget="{Binding ElementName=SortToggle}" 
+                                   Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+                                <Border Background="White" CornerRadius="8" Effect="{StaticResource CardShadow}" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="Сортировать по:" Foreground="#777" FontSize="12" Margin="0,0,0,8"/>
+                                        <Button Content="Название" Style="{StaticResource SortMenuItem}" 
+                                                Command="{Binding SortExhibitsCommand}" CommandParameter="Название" 
+                                                Margin="0,0,0,4"/>
+                                        <Button Content="Период" Style="{StaticResource SortMenuItem}" 
+                                                Command="{Binding SortExhibitsCommand}" CommandParameter="Период" 
+                                                Margin="0,0,0,4"/>
+                                        <Button Content="Зал" Style="{StaticResource SortMenuItem}" 
+                                                Command="{Binding SortExhibitsCommand}" CommandParameter="Зал" 
+                                                Margin="0,0,0,4"/>
+                                        <Button Content="Статус" Style="{StaticResource SortMenuItem}" 
+                                                Command="{Binding SortExhibitsCommand}" CommandParameter="Статус"/>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Exhibits}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" HorizontalAlignment="Stretch"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="5">
+                                <Button Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
+                                        Command="{Binding DataContext.OpenExhibitDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="White" Effect="{StaticResource CardShadow}" BorderBrush="#EEE" BorderThickness="1">
+                                                <StackPanel>
+                                                    <Border Height="200" Background="#FAF9F0" ClipToBounds="True">
+                                                        <Grid>
+                                                            <TextBlock Text="🦴" FontSize="50" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#CCC"
+                                                                       Visibility="{Binding ImagePath, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Visible}"/>
+                                                            <Image Source="{Binding ImagePath}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding ImagePath, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}"/>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <StackPanel Margin="15">
+                                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#2D3748"/>
+                                                        <TextBlock Text="{Binding Period, StringFormat='{}{0} период'}" Foreground="#777" Margin="0,4,0,10"/>
+
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding Hall}" Foreground="#555" VerticalAlignment="Center"/>
+                                                            <Border Background="#E8F5E9" Padding="8,4" HorizontalAlignment="Right">
+                                                                <TextBlock Text="{Binding Status}" Foreground="#333" FontSize="12"/>
+                                                            </Border>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Visibility="{Binding IsAddModalOpen, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" 
+      Background="#80000000" Panel.ZIndex="100">
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" 
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="20">
+
+                <Border Background="White" 
+                        Width="550" 
+                        VerticalAlignment="Center" 
+                        HorizontalAlignment="Center" 
+                        Margin="0,40,0,40"
+                        Padding="30" 
+                        Effect="{StaticResource CardShadow}">
+
+                    <StackPanel>
+                        <Grid Margin="0,0,0,20">
+                            <TextBlock Text="Добавление нового экспоната" FontSize="20" FontWeight="Bold"/>
+                            <Button Content="✕" Background="Transparent" BorderThickness="0" FontSize="18" Cursor="Hand" 
+                                    HorizontalAlignment="Right" Command="{Binding CloseAddModalCommand}" Foreground="#777"/>
+                        </Grid>
+
+                        <TextBlock Text="Название экспоната" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding NewExhibit.Name}" Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Период" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <ComboBox SelectedValue="{Binding NewExhibit.Period}" SelectedValuePath="Content" Padding="10" BorderBrush="#DDD">
+                                    <ComboBoxItem Content="Триас"/>
+                                    <ComboBoxItem Content="Юра"/>
+                                    <ComboBoxItem Content="Мел"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="Зал" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <ComboBox SelectedValue="{Binding NewExhibit.Hall}" SelectedValuePath="Content" Padding="10" BorderBrush="#DDD">
+                                    <ComboBoxItem Content="Зал А-1"/>
+                                    <ComboBoxItem Content="Зал А-2"/>
+                                    <ComboBoxItem Content="Зал А-3"/>
+                                    <ComboBoxItem Content="Зал Б-1"/>
+                                    <ComboBoxItem Content="Зал Б-2"/>
+                                    <ComboBoxItem Content="Зал Б-3"/>
+                                    <ComboBoxItem Content="Зал В-1"/>
+                                    <ComboBoxItem Content="Зал В-2"/>
+                                    <ComboBoxItem Content="Зал В-3"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Статус" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                        <ComboBox SelectedValue="{Binding NewExhibit.Status}" SelectedValuePath="Content" Padding="10" BorderBrush="#DDD" Margin="0,0,0,15">
+                            <ComboBoxItem Content="Экспозиция"/>
+                            <ComboBoxItem Content="Реставрация"/>
+                            <ComboBoxItem Content="Хранение"/>
+                        </ComboBox>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Высота" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding NewExhibit.Height}" Padding="10" BorderBrush="#DDD"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="Длина" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding NewExhibit.Length}" Padding="10" BorderBrush="#DDD"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Возраст" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding NewExhibit.Age}" Padding="10" BorderBrush="#DDD"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Вес" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding NewExhibit.Weight}" Padding="10" BorderBrush="#DDD"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Место обнаружения" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding NewExhibit.DiscoveryLocation}" Padding="10" BorderBrush="#DDD" Margin="0,0,0,20"/>
+
+                        <TextBlock Text="Описание" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding NewExhibit.Description}" Padding="10" BorderBrush="#DDD" Height="80" 
+                                 TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,20"/>
+
+                        <TextBlock Text="Путь к изображению" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding NewExhibit.ImagePath}" Padding="10" BorderBrush="#DDD" IsReadOnly="True" Margin="0,0,10,0"/>
+                            <Button Grid.Column="1" Content="📁 Выбрать" Padding="15,10" 
+                                    Background="#C9A66B" Foreground="White" BorderThickness="0" Cursor="Hand"
+                                    Command="{Binding SelectImageCommand}"/>
+                        </Grid>
+
+                        <Button Content="💾 Добавить экспонат" Background="#C9A66B" Foreground="White" Padding="15" 
+                                BorderThickness="0" FontSize="14" Cursor="Hand" Command="{Binding SaveExhibitCommand}" 
+                                Style="{StaticResource GoldButton}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+        <Grid Visibility="{Binding IsDetailModalOpen, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
+              Background="#80000000" Panel.ZIndex="100">
+            <Border Background="White" CornerRadius="12" Width="750" MaxHeight="650"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" Padding="0" Effect="{StaticResource CardShadow}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="30">
+                        <Grid Margin="0,0,0,20">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Карточка экспоната" FontSize="20" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding SelectedExhibit.Name}" FontSize="20" FontWeight="Bold" Foreground="#C9A66B" Margin="10,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="✕" Background="Transparent" BorderThickness="0" FontSize="18" Cursor="Hand"
+                                        Command="{Binding CloseDetailModalCommand}" Foreground="#777"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="320"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Height="320" Background="#EBE7CA" CornerRadius="12" ClipToBounds="True">
+                                <Image Source="{Binding SelectedExhibit.ImagePath}" Stretch="Uniform" HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Margin="30,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedExhibit.Name}" FontSize="24" FontWeight="Bold" Foreground="#2D3748"/>
+                                <TextBlock Text="{Binding SelectedExhibit.Description}" TextWrapping="Wrap" Foreground="#777" Margin="0,10,0,20"/>
+                                <Border Background="#E8F5E9" Padding="12,6" CornerRadius="20" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding SelectedExhibit.Status}" Foreground="#2E7D32" FontWeight="Bold"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,30,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Column="0" Grid.Row="0" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="Период" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Period}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Grid.Row="0" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="Возраст" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Age}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Grid.Row="0" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Вес" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Weight}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="0" Grid.Row="1" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="Высота" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Height, StringFormat=\{0\} м}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Grid.Row="1" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="Длина" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Length, StringFormat=\{0\} м}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Grid.Row="1" Background="#FAF9F0" CornerRadius="8" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="Расположение" Foreground="#777" FontSize="12"/>
+                                    <TextBlock Text="{Binding SelectedExhibit.Hall}" FontSize="16" FontWeight="Bold" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,20,0,0">
+                            <StackPanel>
+                                <TextBlock Text="📍 Место обнаружения" Foreground="#C9A66B" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding SelectedExhibit.DiscoveryLocation}" FontSize="16" Foreground="#2D3748"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,20,0,0">
+                            <Button Content="🔧 На реставрацию" 
+                                    Background="#C9A66B" Foreground="White" Padding="15" 
+                                    BorderThickness="0" FontSize="14" Cursor="Hand"
+                                    Command="{Binding MoveToRestorationCommand}"
+                                    HorizontalAlignment="Right" 
+                                    Margin="0,0,0,60">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Content=" Удалить экспонат" 
+                                    Background="#FF5555" Foreground="White" Padding="15" 
+                                    BorderThickness="0" FontSize="14" Cursor="Hand"
+                                    Command="{Binding DeleteExhibitCommand}"
+                                    HorizontalAlignment="Right" 
+                                    VerticalAlignment="Bottom">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

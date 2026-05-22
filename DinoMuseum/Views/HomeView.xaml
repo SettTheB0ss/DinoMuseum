@@ -1,0 +1,374 @@
+﻿<UserControl x:Class="DinoMuseum.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DinoMuseum.ViewModels"
+             Background="#F5F5DC">
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="40">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,30">
+                    <TextBlock Text="Панель управления" FontSize="28" FontWeight="Bold" Foreground="#2D3748"/>
+                    <TextBlock Text="Обзор основных показателей музея" Foreground="#777" Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Margin="0,0,0,30">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25">
+                        <StackPanel>
+                            <TextBlock Text="📦" FontSize="28" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <TextBlock Text="Всего экспонатов" Foreground="#777" Margin="0,15,0,5"/>
+                            <TextBlock Text="{Binding TotalExhibits}" FontSize="32" FontWeight="Bold" Foreground="#2D3748"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="📅" FontSize="28" VerticalAlignment="Center"/>
+                                <TextBlock Text="Сегодня" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            </Grid>
+                            <TextBlock Text="Экскурсий сегодня" Foreground="#777" Margin="0,15,0,5"/>
+                            <TextBlock Text="{Binding ToursToday}" FontSize="32" FontWeight="Bold" Foreground="#2D3748"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="4" Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="👤" FontSize="28" VerticalAlignment="Center"/>
+                                <TextBlock Text="Онлайн" Foreground="#28A745" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            </Grid>
+                            <TextBlock Text="Свободных гидов" Foreground="#777" Margin="0,15,0,5"/>
+                            <TextBlock Text="{Binding AvailableGuides}" FontSize="32" FontWeight="Bold" Foreground="#2D3748"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="6" Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="🔧" FontSize="28" VerticalAlignment="Center"/>
+                                <TextBlock Text="В работе" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            </Grid>
+                            <TextBlock Text="На реставрации" Foreground="#777" Margin="0,15,0,5"/>
+                            <TextBlock Text="{Binding UnderRestoration}" FontSize="32" FontWeight="Bold" Foreground="#2D3748"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="2" Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25" Margin="0,0,0,30">
+                    <StackPanel>
+                        <TextBlock Text="Посещаемость за неделю" FontSize="20" FontWeight="Bold" Margin="0,0,0,5"/>
+                        <TextBlock Text="Количество посетителей по дням" Foreground="#777" Margin="0,0,0,20"/>
+
+                        <Grid Height="180" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Bottom" Margin="0,0,10,0">
+                                <TextBlock Text="100" Foreground="#999" FontSize="10" HorizontalAlignment="Right"/>
+                                <TextBlock Text="75" Foreground="#999" FontSize="10" HorizontalAlignment="Right" Margin="0,30,0,0"/>
+                                <TextBlock Text="50" Foreground="#999" FontSize="10" HorizontalAlignment="Right" Margin="0,30,0,0"/>
+                                <TextBlock Text="25" Foreground="#999" FontSize="10" HorizontalAlignment="Right" Margin="0,30,0,0"/>
+                                <TextBlock Text="0" Foreground="#999" FontSize="10" HorizontalAlignment="Right" Margin="0,30,0,0"/>
+                            </StackPanel>
+
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding WeeklyAttendance}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="7" Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="4,0,4,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Border Grid.Row="0" Background="#C9A66B" CornerRadius="4,4,0,0" 
+                                                    VerticalAlignment="Bottom" HorizontalAlignment="Center" Width="30" Margin="0,0,0,5">
+
+                                                <Border.ToolTip>
+                                                    <ToolTip>
+                                                        <StackPanel Margin="5">
+                                                            <TextBlock Text="{Binding DayName}" FontWeight="Bold" Foreground="#2D3748" FontSize="13"/>
+                                                            <TextBlock Text="{Binding Visitors, StringFormat='Посетителей: {0}'}" Foreground="#777" FontSize="12"/>
+                                                        </StackPanel>
+                                                    </ToolTip>
+                                                </Border.ToolTip>
+
+                                                <Border.Height>
+                                                    <Binding Path="Visitors" Converter="{StaticResource AttendanceToHeightConverter}"/>
+                                                </Border.Height>
+                                            </Border>
+
+                                            <TextBlock Grid.Row="1" Text="{Binding DayName}" FontSize="12" FontWeight="Bold"
+                                                       Foreground="#777" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Row="3">
+                    <Grid Margin="0,0,0,20">
+                        <TextBlock Text="Ближайшие экскурсии" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Content="+ Новая экскурсия" Background="#C9A66B" Foreground="White" 
+                                Padding="15,10" BorderThickness="0" FontSize="14" Cursor="Hand" HorizontalAlignment="Right"
+                                Command="{Binding OpenCreateTourCommand}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding UpcomingTours}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" CornerRadius="10" Effect="{StaticResource CardShadow}" 
+                                        Padding="20" Margin="0,0,0,15" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" 
+                                              Command="{Binding DataContext.ViewTourDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              CommandParameter="{Binding}"/>
+                                    </Border.InputBindings>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Background="#F5F0E1" CornerRadius="6" Padding="10" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Hour, StringFormat={}{0}:00}" FontWeight="Bold" Foreground="#C9A66B" HorizontalAlignment="Center"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="#2D3748"/>
+                                            <TextBlock Text="{Binding GuideName, StringFormat='Гид: {0}'}" Foreground="#777" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2" Text="{Binding Date, StringFormat={}{0:dd.MM}}" 
+                                                   Foreground="#999" FontSize="14" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Visibility="{Binding IsCreateTourModalOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" 
+              Background="#80000000" Panel.ZIndex="100">
+            <Border Background="White" CornerRadius="12" Width="480" VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" Padding="30" Effect="{StaticResource CardShadow}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,20">
+                        <TextBlock Text="Создание экскурсии" FontSize="20" FontWeight="Bold"/>
+                        <Button Content="✕" Background="Transparent" BorderThickness="0" FontSize="18" Cursor="Hand"
+                                HorizontalAlignment="Right" Command="{Binding CloseCreateTourCommand}" Foreground="#777"/>
+                    </Grid>
+
+                    <TextBlock Text="Дата экскурсии" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding NewTour.Date}" Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Время" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding TimeSlots}" SelectedItem="{Binding NewTour.Hour}" 
+                              Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Тема экскурсии" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding NewTour.Title}" Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Гид" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Guides}" SelectedItem="{Binding NewTour.GuideName}" 
+                              Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Маршрут" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Routes}" SelectedItem="{Binding NewTour.RouteName}" 
+                              Padding="10" BorderBrush="#DDD" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Описание экскурсии" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding NewTour.Description}" Padding="10" BorderBrush="#DDD" 
+                             Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Максимум участников" Foreground="#555" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding NewTour.MaxParticipants}" Padding="10" BorderBrush="#DDD" Margin="0,0,0,20"/>
+
+                    <Button Content="💾 Сохранить экскурсию" Background="#C9A66B" Foreground="White" 
+                            Padding="15" BorderThickness="0" FontSize="14" Cursor="Hand"
+                            Command="{Binding SaveTourFromHomeCommand}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Visibility="{Binding IsDetailModalOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" 
+              Background="#80000000" 
+              Panel.ZIndex="100">
+
+            <Grid.InputBindings>
+                <MouseBinding MouseAction="LeftClick" 
+                      Command="{Binding CloseTourDetailsCommand}"/>
+            </Grid.InputBindings>
+
+            <Border Background="White" 
+                    CornerRadius="12" 
+                    Width="650" 
+                    MaxHeight="700"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" 
+                    Padding="35" 
+                    Effect="{StaticResource CardShadow}"
+                    MouseDown="Border_MouseDown">
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,25">
+                            <TextBlock Text="Информация об экскурсии" FontSize="22" FontWeight="Bold" Foreground="#2D3748"/>
+                            <Button Content="✕" 
+                                    Background="Transparent" 
+                                    BorderThickness="0" 
+                                    FontSize="20" 
+                                    Cursor="Hand"
+                                    HorizontalAlignment="Right" 
+                                    VerticalAlignment="Center"
+                                    Command="{Binding CloseTourDetailsCommand}" 
+                                    Foreground="#999"
+                                    Padding="10,5"/>
+                        </Grid>
+
+                        <TextBlock Text="{Binding SelectedTour.Title}" 
+                                   FontSize="24" 
+                                   FontWeight="Bold" 
+                                   Foreground="#2D3748" 
+                                   Margin="0,0,0,10"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="{Binding SelectedTour.Description}" 
+                                   Foreground="#777" 
+                                   Margin="0,0,0,25" 
+                                   TextWrapping="Wrap"
+                                   FontSize="14"/>
+
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#FAF9F0" CornerRadius="10" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="🕐 Время начала" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="#2D3748">
+                                        <TextBlock.Text>
+                                            <Binding Path="SelectedTour.Hour" StringFormat="{}{0}:00"/>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Background="#FAF9F0" CornerRadius="10" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="⏱ Продолжительность" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="#2D3748">
+                                        <TextBlock.Text>
+                                            <Binding Path="SelectedTour.Duration" StringFormat="{}{0} мин"/>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#FAF9F0" CornerRadius="10" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="👥 Участники" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="#2D3748">
+                                        <TextBlock.Text>
+                                            <Binding Path="SelectedTour.MaxParticipants" StringFormat="{}{0} чел."/>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Background="#FAF9F0" CornerRadius="10" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="👤 Гид" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding SelectedTour.GuideName}" 
+                                       FontSize="16" 
+                                       FontWeight="Bold" 
+                                       Foreground="#2D3748"
+                                       TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="#FAF9F0" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="🗺 Маршрут экскурсии" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding SelectedTour.RouteDetails}" 
+                                   FontSize="15" 
+                                   Foreground="#2D3748"
+                                   TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#FAF9F0" CornerRadius="10" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="📅 Дата проведения" Foreground="#C9A66B" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <TextBlock FontSize="16" FontWeight="Bold" Foreground="#2D3748">
+                                    <TextBlock.Text>
+                                        <Binding Path="SelectedTour.Date" StringFormat="{}{0:dd.MM.yyyy}"/>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,364 @@
+﻿<UserControl x:Class="DinoMuseum.Views.StaffView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DinoMuseum.ViewModels"
+             Background="#F5F5DC">
+
+    <UserControl.DataContext>
+        <vm:StaffViewModel/>
+    </UserControl.DataContext>
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="10" ShadowDepth="2" Opacity="0.08"/>
+    </UserControl.Resources>
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="40">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="400"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Управление персоналом" FontSize="28" FontWeight="Bold" Foreground="#2D3748"/>
+                    <TextBlock Text="Список сотрудников и их расписание" Foreground="#777" Margin="0,5,0,30"/>
+
+                    <TextBlock Text="Сотрудники музея" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                    <ItemsControl ItemsSource="{Binding StaffList}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" 
+                                        Padding="20" Margin="0,0,0,15" Cursor="Hand">
+
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" 
+                                                      Command="{Binding DataContext.OpenProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      CommandParameter="{Binding}"/>
+                                    </Border.InputBindings>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Background="#F5F0E1" CornerRadius="50" Width="50" Height="50" Margin="0,0,15,0">
+                                            <TextBlock Text="👤" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,15,0">
+                                            <TextBlock Text="{Binding FullName}" FontSize="16" FontWeight="Bold" Foreground="#2D3748"/>
+                                            <TextBlock Text="{Binding Role}" Foreground="#777" FontSize="13" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="2" CornerRadius="12" Padding="12,6" VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                            <Setter Property="Background" Value="#D4EDDA"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                                            <Setter Property="Background" Value="#FFF3CD"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <TextBlock Text="{Binding IsAvailable, Converter={StaticResource BoolToStatusTextConverter}}" 
+                                                       FontSize="12" 
+                                                       FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                                <Setter Property="Foreground" Value="#155724"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                                                <Setter Property="Foreground" Value="#856404"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="30,0,0,0">
+
+                    <Border Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25" Margin="0,0,0,20">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="70" Height="70" CornerRadius="35" Background="#EBE7CA">
+                                    <TextBlock Text="👤" FontSize="35" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedStaff.ShortName, FallbackValue='Выберите сотрудника'}" 
+                                               FontSize="18" FontWeight="Bold" Foreground="#2D3748"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Role, FallbackValue=''}" 
+                                               Foreground="#777" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="1" Content="◀" Width="35" Height="35" 
+                                        Command="{Binding PreviousStaffCommand}"
+                                        Background="White" BorderBrush="#DDD" Cursor="Hand" Margin="0,0,5,0"/>
+                                <Button Grid.Column="2" Content="▶" Width="35" Height="35" 
+                                        Command="{Binding NextStaffCommand}"
+                                        Background="White" BorderBrush="#DDD" Cursor="Hand"/>
+                            </Grid>
+   
+                            <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Специализация" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Specialization, FallbackValue=''}" 
+                                               Foreground="#2D3748" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Опыт работы" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Experience, FallbackValue=''}" 
+                                               Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FAF9F0" CornerRadius="8" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="🕒 Сегодня" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="Смена: 10:00 - 18:00" Foreground="#777" Margin="0,5,0,0"/>
+                                    
+                                    <ItemsControl ItemsSource="{Binding TodayTours}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="White" CornerRadius="6" Padding="10" Margin="0,0,0,5">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#2D3748" FontSize="13"/>
+                                                        <TextBlock Text="{Binding Hour, StringFormat='{}{0}:00'}" Foreground="#777" FontSize="12"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <TextBlock Text="Нет экскурсий" Foreground="#999" FontStyle="Italic" 
+                                               Visibility="{Binding TodayTours.Count, Converter={StaticResource ZeroToVisibilityConverter}, FallbackValue=Collapsed}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="White" CornerRadius="12" Effect="{StaticResource CardShadow}" Padding="25">
+                        <StackPanel>
+                            <TextBlock Text="График работы на неделю" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                            <ItemsControl ItemsSource="{Binding WeeklySchedule}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="50"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding DayName}" FontWeight="Bold" 
+                                                           Foreground="#2D3748" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding WorkHours}" 
+                                                           Foreground="#777" VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                                                <Border Grid.Column="2" Background="#EBE7CA" Padding="8,4" CornerRadius="12">
+                                                    <TextBlock Text="{Binding TourCount, StringFormat='{}{0} экс.'}" 
+                                                               Foreground="#C9A66B" FontWeight="Bold"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Visibility="{Binding IsProfileModalOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" 
+              Background="#80000000" Panel.ZIndex="100">
+            <Border Background="White" CornerRadius="12" Width="700" MaxHeight="700"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardShadow}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="30">
+                        <Grid Margin="0,0,0,20">
+                            <TextBlock Text="Профиль сотрудника" FontSize="20" FontWeight="Bold"/>
+                            <Button Content="✕" Background="Transparent" BorderThickness="0" FontSize="18" Cursor="Hand"
+                                    HorizontalAlignment="Right" Command="{Binding CloseProfileCommand}" Foreground="#777"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Width="80" Height="80" CornerRadius="40" Background="#EBE7CA">
+                                <TextBlock Text="👤" FontSize="40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedStaff.FullName}" FontSize="22" FontWeight="Bold" Foreground="#2D3748"/>
+                                <TextBlock Text="{Binding SelectedStaff.Role}" Foreground="#777" Margin="0,2,0,0"/>
+
+                                <Border Padding="10,4" CornerRadius="15" Margin="0,10,0,0" HorizontalAlignment="Left">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#E8F5E9"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedStaff.IsAvailable}" Value="False">
+                                                    <Setter Property="Background" Value="#FFF3E0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="✓ Свободен"/>
+                                                <Setter Property="Foreground" Value="#2E7D32"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedStaff.IsAvailable}" Value="False">
+                                                        <Setter Property="Text" Value="✗ Занят"/>
+                                                        <Setter Property="Foreground" Value="#E65100"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="✉ Email" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Email}" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="#FAF9F0" CornerRadius="8" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="📞 Телефон" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Phone}" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="🎓 Специализация" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Specialization}" Foreground="#2D3748" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="#FAF9F0" CornerRadius="8" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="⏱ Опыт" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding SelectedStaff.Experience}" Foreground="#2D3748" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="🎓 Образование" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding SelectedStaff.Education}" Foreground="#2D3748" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="🏆 Достижения" Foreground="#C9A66B" FontSize="12" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding SelectedStaff.Achievements}" Foreground="#2D3748" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="📅 График на неделю" Foreground="#C9A66B" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <TextBlock Text="Смена: 10:00-18:00" Foreground="#777"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#FAF9F0" CornerRadius="8" Padding="15" Margin="0,15,0,0">
+                            <StackPanel>
+                                <TextBlock Text="📅 Экскурсии на неделю" Foreground="#C9A66B" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                                <ItemsControl ItemsSource="{Binding WeeklyStaffTours}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="White" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel Grid.Column="0" Margin="0,0,15,0">
+                                                        <TextBlock Text="{Binding Date, StringFormat='{}{0:dd.MM}'}" FontWeight="Bold" Foreground="#C9A66B"/>
+                                                        <TextBlock Text="{Binding Date, StringFormat='{}{0:dddd}'}" Foreground="#777" FontSize="11"/>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#2D3748"/>
+                                                        <TextBlock Text="{Binding Hour, StringFormat='Время: {0}:00'}" Foreground="#777" FontSize="12"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Нет экскурсий на этой неделе" Foreground="#999" FontStyle="Italic" 
+                                           Visibility="{Binding WeeklyStaffTours.Count, Converter={StaticResource ZeroToVisibilityConverter}, FallbackValue=Collapsed}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
